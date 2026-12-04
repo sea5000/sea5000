@@ -8,27 +8,40 @@
   ],
   "about": "Data scientist in Vienna and former U.S. Navy intelligence analyst. I build things that turn messy personal and financial data into something you can actually read: agents, dashboards, and pipelines.",
   "links": [
-    { "label": "Portfolio", "url": "https://about.spencer-anderson.com/" }
+    {
+      "label": "Portfolio",
+      "url": "https://about.spencer-anderson.com/"
+    }
   ],
-
   "featured": [
-    { "repo": "stock-analyzer",      "tv": "Talk to an AI analyst about your portfolio. Live market data, lot tracking, sector audit." },
-    { "repo": "googleTimeline",      "tv": "14 years of location history turned into heatmaps, places and a schedule forecast." },
-    { "repo": "stock-emailer",       "tv": "A daily portfolio checkup email. Broker CSV in, chart + HTML email out." },
-    { "repo": "automaticVisualizer", "tv": "18 months of Ford Explorer drive data on a dark Leaflet map." },
-    { "repo": "TreeEquity",          "tv": "Ranking European cities by how fairly their trees are shared." },
-    { "repo": "BeyondTheGrave",      "tv": "A voice-cloned chatbot that keeps a person's stories for their family." }
+    {
+      "repo": "stock-analyzer",
+      "tv": "Talk to an AI analyst about your portfolio. Live market data, lot tracking, sector audit."
+    },
+    {
+      "repo": "googleTimeline",
+      "tv": "14 years of location history turned into heatmaps, places and a schedule forecast."
+    },
+    {
+      "repo": "stock-emailer",
+      "tv": "A daily portfolio checkup email. Broker CSV in, chart + HTML email out."
+    },
+    {
+      "repo": "automaticVisualizer",
+      "tv": "18 months of Ford Explorer drive data on a dark Leaflet map."
+    },
+    {
+      "repo": "TreeEquity",
+      "tv": "Ranking European cities by how fairly their trees are shared."
+    },
+    {
+      "repo": "BeyondTheGrave",
+      "tv": "A voice-cloned chatbot that keeps a person's stories for their family."
+    }
   ],
-
-  "exclude": ["sea5000", "LTDS"],
-  "line_overrides": {},
-  "line_colors": {
-    "Python": "#3B82F6",
-    "HTML": "#F0563A",
-    "Astro": "#A855F7",
-    "JavaScript": "#EAB308",
-    "TypeScript": "#14B8A6",
-    "Jupyter Notebook": "#F97316",
-    "CSS": "#EC4899"
-  }
+  "exclude": [
+    "sea5000",
+    "LTDS"
+  ],
+  "line_overrides": {}
 }
