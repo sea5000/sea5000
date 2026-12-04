@@ -5,7 +5,7 @@
 
 I turn messy personal and financial data into agents you can question and dashboards you can read.
 
-<a href="https://about.spencer-anderson.com/"><b>Portfolio</b></a>
+<a href="https://about.spencer-anderson.com/"><b>Portfolio</b></a> · <a href="https://www.linkedin.com/in/se-anderson/"><b>LinkedIn</b></a> · <a href="mailto:mail@spencer-anderson.com"><b>mail@spencer-anderson.com</b></a>
 
 <br>
 
@@ -16,16 +16,16 @@ I turn messy personal and financial data into agents you can question and dashbo
 ### 🚉 Featured stations
 
 <p align="center">
-  <a href="https://github.com/sea5000/stock-analyzer"><img src="assets/cards/stock-analyzer.svg" width="49%" alt="stock-analyzer: Ask a LangGraph agent about your portfolio. It tracks every lot you bought and checks your sectors against the S&amp;P 500."></a>
-  <a href="https://github.com/sea5000/googleTimeline"><img src="assets/cards/googleTimeline.svg" width="49%" alt="googleTimeline: Fourteen years of my Google location history, drawn as a heatmap per year. A Bayesian model on top guesses my schedule."></a>
+  <a href="https://github.com/sea5000/stock-analyzer"><img src="assets/cards/stock-analyzer.svg" width="49%" alt="stock-analyzer: A stock-market analyst you talk to, built on LangGraph. It audits your own portfolio against an S&amp;P 500 sector benchmark."></a>
+  <a href="https://github.com/sea5000/googleTimeline"><img src="assets/cards/googleTimeline.svg" width="49%" alt="googleTimeline: Fourteen years of Location History as a per-year heatmap on a dark map, plus a forecast of where I&#x27;m likely to be by hour."></a>
 </p>
 <p align="center">
-  <a href="https://github.com/sea5000/stock-emailer"><img src="assets/cards/stock-emailer.svg" width="49%" alt="stock-emailer: Broker CSV in, one chart and an HTML email out, every day. Runs in Docker on a cron job and sends through SES."></a>
-  <a href="https://github.com/sea5000/automaticVisualizer"><img src="assets/cards/automaticVisualizer.svg" width="49%" alt="automaticVisualizer: Eighteen months of Ford Explorer trips logged by Automatic Pro. Flask serves them onto a dark Leaflet map."></a>
+  <a href="https://github.com/sea5000/stock-emailer"><img src="assets/cards/stock-emailer.svg" width="49%" alt="stock-emailer: A Dockerized Python pipeline that emails me my whole-portfolio net gain and cumulative return every morning."></a>
+  <a href="https://github.com/sea5000/automaticVisualizer"><img src="assets/cards/automaticVisualizer.svg" width="49%" alt="automaticVisualizer: Eighteen months of car-logger exports, turned into a map dashboard: every trip as a polyline colored by MPG, served by Flask."></a>
 </p>
 <p align="center">
-  <a href="https://github.com/sea5000/TreeEquity"><img src="assets/cards/TreeEquity.svg" width="49%" alt="TreeEquity: Which European cities share their trees fairly? I combined several data sources and ranked cities by trees per resident."></a>
-  <a href="https://github.com/sea5000/BeyondTheGrave"><img src="assets/cards/BeyondTheGrave.svg" width="49%" alt="BeyondTheGrave: Startup concept: a chatbot learns your life story, then speaks to your family in your cloned voice after you die."></a>
+  <a href="https://github.com/sea5000/TreeEquity"><img src="assets/cards/TreeEquity.svg" width="49%" alt="TreeEquity: How does urban tree canopy relate to population density? 98 European cities, from satellite rasters to a Flask dashboard."></a>
+  <a href="https://github.com/sea5000/BeyondTheGrave"><img src="assets/cards/BeyondTheGrave.svg" width="49%" alt="BeyondTheGrave: Prototype: voice cloning plus a chatbot that captures key personality and life details, as a post-mortem digital afterimage."></a>
 </p>
 
 <details>
@@ -34,11 +34,11 @@ I turn messy personal and financial data into agents you can question and dashbo
 | Repo | Line | About |
 |---|---|---|
 | [sea5000.github.io](https://github.com/sea5000/sea5000.github.io) | Astro | Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX. |
-| [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | Firebase geography quiz I built to collect data for a statistics class. |
-| [DataDine](https://github.com/sea5000/DataDine) | Python | Python CLI over OpenStreetMap restaurant data in Vienna that benchmarks search algorithms against each other. |
-| [BookMe](https://github.com/sea5000/BookMe) | HTML | Team project for a web development class: a flashcard app for building study sets and sharing them with friends. |
-| [GEO-QUIZ-Analysis](https://github.com/sea5000/GEO-QUIZ-Analysis) | Python | Python notebooks that pull and analyze the Geography-Quiz results. |
-| [VM-Regex](https://github.com/sea5000/VM-Regex) | HTML | One of my first web projects: a Violentmonkey script that adds a regex search and scrape panel to any page. |
+| [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | A live geography quiz on Firebase, testing whether Americans and Europeans know each other's geography equally well. |
+| [DataDine](https://github.com/sea5000/DataDine) | Python | Console-based Vienna restaurant finder using live OpenStreetMap data · OOP, three sorting algorithms, AND/OR filtering, and performance benchmarks. |
+| [BookMe](https://github.com/sea5000/BookMe) | HTML | Flask study app for creating flashcard sets, uploading study material, and sharing decks. |
+| [GEO-QUIZ-Analysis](https://github.com/sea5000/GEO-QUIZ-Analysis) | Python | The Python pipeline that pulls the Geography-Quiz responses and runs PCA and clustering on them. |
+| [VM-Regex](https://github.com/sea5000/VM-Regex) | HTML | ViolentMonkey userscript that adds regex search to any page. |
 
 </details>
 
