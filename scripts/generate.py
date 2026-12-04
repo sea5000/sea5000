@@ -24,11 +24,7 @@ ASSETS = ROOT / "assets"
 CONFIG = json.loads((ROOT / "config.json").read_text())
 USER = CONFIG["username"]
 
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
-FALLBACK_COLORS = ["#22C55E", "#E11D48", "#0EA5E9", "#F59E0B", "#8B5CF6", "#10B981"]
-LANG_ABBR = {"Python": "Py", "HTML": "Ht", "Astro": "As", "JavaScript": "JS",
-             "TypeScript": "TS", "Jupyter Notebook": "Nb", "CSS": "Cs"}
 
 
 # --------------------------------------------------------------------------- data
@@ -68,7 +64,7 @@ def fetch():
            totalContributions weeks{contributionDays{date contributionCount}}}}}}"""
     cal = api("https://api.github.com/graphql", {"query": q, "variables": {"u": USER}})
     cal = cal["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    with urllib.request.urlopen(user["avatar_url"] + "&s=160", timeout=30) as r:
+    with urllib.request.urlopen(user["avatar_url"] + "&s=40", timeout=30) as r:
         avatar = base64.b64encode(r.read()).decode()
     return user, repos, cal, avatar
 
@@ -96,10 +92,6 @@ def wrap(text: str, width: int, max_lines: int) -> list[str]:
         lines = lines[:max_lines]
         lines[-1] = trunc(lines[-1] + " …", width) if len(lines[-1]) + 2 > width else lines[-1] + " …"
     return lines
-
-
-def color_for(lang: str, i: int = 0) -> str:
-    return CONFIG["line_colors"].get(lang, FALLBACK_COLORS[i % len(FALLBACK_COLORS)])
 
 
 def line_of(repo) -> str | None:
@@ -274,113 +266,183 @@ def tv_svg(user, repos, cal) -> str:
     return svg(W, H, body, f"{CONFIG['name']}: a retro TV cycling through featured projects")
 
 
-# --------------------------------------------------------------------------- 2. Metro map
-def metro_svg(repos, avatar) -> str:
-    W, H = 1000, 580
-    hx, hy, hr = 500, 340, 46
+# --------------------------------------------------------------------------- 2. Metro map (on a CRT)
+# Every line is phosphor green; lines are told apart by pattern and brightness, like an old
+# monochrome terminal map.
+LINE_STYLES = [
+    {"name": "solid",  "col": "#8CFFA8"},
+    {"name": "double", "col": "#6FE08E"},
+    {"name": "dashed", "col": "#B6FFC8"},
+    {"name": "dotted", "col": "#5FD47F"},
+    {"name": "thin",   "col": "#A4FFBA"},
+]
+SCREEN_BG = "#071a0d"
+
+
+def metro_lines(repos) -> list[tuple[str, list]]:
     lines: dict[str, list] = {}
     for r in sorted(repos, key=lambda r: r["pushed_at"], reverse=True):
         lang = line_of(r)
         if lang:
             lines.setdefault(lang, []).append(r)
-    ordered = sorted(lines.items(), key=lambda kv: -len(kv[1]))[:5]
-    offsets = [0, -1, 1, -2, 2]
-    tiers = max(1, math.ceil((len(ordered) - 1) / 2))   # lines on each side of the centre line
-    gap = min(108, 216 // tiers)
-    featured = {f["repo"] for f in CONFIG["featured"]}
+    return sorted(lines.items(), key=lambda kv: -len(kv[1]))[:len(LINE_STYLES)]
 
-    tracks, stops, labels, pills = [], [], [], []
+
+def stroke(d: str, style: dict, scale: float = 1.0) -> str:
+    c, n = style["col"], style["name"]
+    w = 8 * scale
+    base = f'd="{d}" fill="none" stroke-linejoin="round"'
+    if n == "double":
+        return (f'<path {base} stroke="{c}" stroke-width="{w + 3 * scale}" stroke-linecap="round"/>'
+                f'<path {base} stroke="{SCREEN_BG}" stroke-width="{3.5 * scale}" stroke-linecap="round"/>')
+    if n == "dashed":
+        return f'<path {base} stroke="{c}" stroke-width="{w}" stroke-dasharray="{16 * scale} {8 * scale}"/>'
+    if n == "dotted":
+        return f'<path {base} stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-dasharray="0 {13 * scale}"/>'
+    if n == "thin":
+        return f'<path {base} stroke="{c}" stroke-width="{w / 2}" stroke-linecap="round"/>'
+    return f'<path {base} stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
+
+
+def wood_frame(W, H, sx, sy, sw, sh, rx) -> str:
+    return (f'<rect width="{W}" height="{H}" rx="18" fill="url(#wood)"/>'
+            f'<rect width="{W}" height="{H}" rx="18" fill="#000" filter="url(#grain)"/>'
+            f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#c48a4e" stroke-opacity=".35"/>'
+            f'<rect x="{sx - 14}" y="{sy - 14}" width="{sw + 28}" height="{sh + 28}" rx="{rx + 8}" fill="#151515"/>'
+            f'<rect x="{sx - 10}" y="{sy - 10}" width="{sw + 20}" height="{sh + 20}" rx="{rx + 6}" fill="none" stroke="#2e2e2e" stroke-width="2"/>')
+
+
+CRT_CSS = """
+.roll{animation:roll 7s linear infinite}@keyframes roll{from{transform:translateY(0)}to{transform:translateY(%dpx)}}
+.blink{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){.roll,.blink{animation:none}}"""
+
+
+def metro_svg(repos, avatar) -> str:
+    W, H = 1000, 640
+    sx, sy, sw, sh = 34, 34, 932, 572
+    hx, hy, hs = 500, 384, 92                     # hub centre and size
+    ordered = metro_lines(repos)
+    offsets = [0, -1, 1, -2, 2]
+    tiers = max(1, math.ceil((len(ordered) - 1) / 2))
+    gap = min(114, 228 // tiers)
+    featured = {f["repo"] for f in CONFIG["featured"]}
+    left_x, right_x = 206, W - 206
+
+    tracks, trains, stops, labels, pills = [], [], [], [], []
     for idx, (lang, rs) in enumerate(ordered):
-        col = color_for(lang, idx)
+        st = LINE_STYLES[idx]
         y = hy + offsets[idx] * gap
         dy = abs(y - hy)
-        bend = hx - (dy if dy else hr)
-        left_x, right_x = 172, W - 172
-        tracks.append(
-            f'<path d="M{left_x} {y} H{hx - dy} L{hx} {hy} L{hx + dy} {y} H{right_x}" '
-            f'fill="none" stroke="{col}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>')
+        d = f"M{left_x} {y} H{hx - dy} L{hx} {hy} L{hx + dy} {y} H{right_x}"
+        tracks.append(stroke(d, st))
+        trains.append(
+            f'<rect x="-9" y="-5" width="18" height="10" fill="#EFFFF2">'
+            f'<animateMotion path="{d}" dur="{11 + idx * 2.5}s" begin="-{idx * 3}s" rotate="auto" '
+            f'keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" repeatCount="indefinite"/></rect>')
+        bend = hx - (dy if dy else hs / 2 + 6)
         half = math.ceil(len(rs) / 2)
         for side, group in ((-1, rs[:half]), (1, rs[half:])):
-            if not group:
-                continue
-            a, b = left_x + 48, bend - 34          # usable span, measured outward from the pill
-            k = len(group)
-            step = (b - a) / max(k, 1)
+            a, b = left_x + 58, bend - 30
+            step = (b - a) / max(len(group), 1)
             for j, r in enumerate(group):
                 off = a + step * (j + 0.5)
                 x = off if side < 0 else W - off
                 big = r["name"] in featured
                 stops.append(
-                    f'<circle cx="{x:.1f}" cy="{y}" r="{9 if big else 7}" fill="{"#fff" if big else "#0b1220"}" '
-                    f'stroke="{col if not big else "#0b1220"}" stroke-width="{3 if big else 4}"/>'
-                    + (f'<circle cx="{x:.1f}" cy="{y}" r="12.5" fill="none" stroke="{col}" stroke-width="3"/>' if big else ""))
-                # strip-map style: labels lean away from the hub so they never collide
+                    f'<rect x="{x - 8:.1f}" y="{y - 8}" width="16" height="16" fill="{SCREEN_BG}" stroke="{PHOSPHOR}" stroke-width="3"/>'
+                    + (f'<rect x="{x - 3.5:.1f}" y="{y - 3.5}" width="7" height="7" fill="{PHOSPHOR}"/>'
+                       f'<rect x="{x - 13:.1f}" y="{y - 13}" width="26" height="26" fill="none" stroke="{PHOSPHOR}" stroke-width="1.5" stroke-dasharray="3 3"/>' if big else ""))
                 ang = 35 if side < 0 else -35
                 labels.append(
-                    f'<text transform="translate({x + (-4 if side < 0 else 4):.1f} {y - 15}) rotate({ang})" '
-                    f'font-family="{SANS}" font-size="13" font-weight="600" fill="#E6EDF3" '
-                    f'text-anchor="{"end" if side < 0 else "start"}">{esc(trunc(r["name"], 17))}</text>')
-        for px_ in (30, W - 160):
+                    f'<text transform="translate({x + (-6 if side < 0 else 6):.1f} {y - 16}) rotate({ang})" '
+                    f'font-family="VT,monospace" font-size="20" fill="{PHOSPHOR}" '
+                    f'text-anchor="{"end" if side < 0 else "start"}">{esc(trunc(r["name"].upper(), 17))}</text>')
+        for px_, end in ((58, left_x), (right_x + 12, None)):
             pills.append(
-                f'<g transform="translate({px_} {y - 15})"><rect width="130" height="30" rx="15" fill="{col}"/>'
-                f'<rect x="7" y="6" width="22" height="18" rx="4" fill="#0b1220" opacity=".85"/>'
-                f'<text x="18" y="19.5" font-family="{MONO}" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">{esc(LANG_ABBR.get(lang, lang[:2]))}</text>'
-                f'<text x="37" y="20" font-family="{MONO}" font-size="12.5" font-weight="700" fill="#0b1220" letter-spacing=".5">{esc(trunc(lang.upper(), 11))}</text></g>')
+                f'<rect x="{px_}" y="{y - 15}" width="136" height="30" fill="{st["col"]}"/>'
+                + vt(px_ + 8, y + 7, f"L{idx + 1}", 22, SCREEN_BG)
+                + f'<rect x="{px_ + 32}" y="{y - 10}" width="2" height="20" fill="{SCREEN_BG}"/>'
+                + vt(px_ + 40, y + 7, trunc(lang.upper(), 11), 22, SCREEN_BG))
 
     today = dt.date.today().isoformat()
-    body = f"""<defs>
-<radialGradient id="mbg" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#15213a"/><stop offset="1" stop-color="#0b1220"/></radialGradient>
-<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".05"/></pattern>
-<clipPath id="av"><circle cx="{hx}" cy="{hy}" r="{hr - 6}"/></clipPath>
+    css = f"<style>{font_face()}{CRT_CSS % (sh + 80)}</style>"
+    body = f"""{css}<defs>{CRT_DEFS}
+<clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="26"/></clipPath>
+<clipPath id="av"><rect x="{hx - hs / 2 + 8}" y="{hy - hs / 2 + 8}" width="{hs - 16}" height="{hs - 16}"/></clipPath>
+<filter id="phos"><feColorMatrix values=".08 .16 .03 0 0  .3 .59 .11 0 .06  .13 .26 .05 0 .01  0 0 0 1 0"/></filter>
+<pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="{PHOSPHOR}" opacity=".07"/></pattern>
 </defs>
-<rect width="{W}" height="{H}" rx="18" fill="url(#mbg)"/>
-<rect width="{W}" height="{H}" rx="18" fill="url(#dots)"/>
-<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#24324d"/>
-<text x="40" y="56" font-family="{MONO}" font-size="13" font-weight="700" fill="#7CFF9B" letter-spacing="3">{esc(USER.upper())} TRANSIT · SYSTEM MAP</text>
-<text x="40" y="94" font-family="{SANS}" font-size="30" font-weight="800" fill="#fff" letter-spacing="-.5">Every project, mapped by the language it runs on</text>
-<text x="40" y="122" font-family="{SANS}" font-size="14" fill="#8B9BB4">Lines are languages · stops are public repos · ringed stops are featured below</text>
+{wood_frame(W, H, sx, sy, sw, sh, 26)}
+<g clip-path="url(#screen)">
+<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#crt)"/>
+<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#grid)"/>
+<g filter="url(#glow)">
+{vt(sx + 32, sy + 44, f"{USER.upper()} TRANSIT AUTHORITY · SYSTEM MAP", 24, PHOSPHOR_DIM)}
+{vt(sx + sw - 32, sy + 44, "CH 03", 26, PHOSPHOR_DIM, "end")}
+{vt(sx + 32, sy + 88, "EVERY PROJECT, MAPPED BY LANGUAGE", 46)}
+{vt(sx + 32, sy + 116, "LINES = LANGUAGES · STOPS = REPOS · BOXED STOPS = FEATURED", 21, PHOSPHOR_DIM)}
 {''.join(tracks)}{''.join(stops)}{''.join(labels)}{''.join(pills)}
-<circle cx="{hx}" cy="{hy}" r="{hr + 4}" fill="#0b1220"/>
-<circle cx="{hx}" cy="{hy}" r="{hr}" fill="#fff"/>
-<image x="{hx - hr + 6}" y="{hy - hr + 6}" width="{2 * hr - 12}" height="{2 * hr - 12}" clip-path="url(#av)" href="data:image/png;base64,{avatar}" xlink:href="data:image/png;base64,{avatar}"/>
-<rect x="{hx - 52}" y="{hy + hr + 10}" width="104" height="26" rx="13" fill="#0b1220" stroke="#fff" stroke-width="2"/>
-<text x="{hx}" y="{hy + hr + 28}" font-family="{MONO}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">@{esc(USER)}</text>
-<text x="{W - 40}" y="{H - 24}" font-family="{MONO}" font-size="11" fill="#5d6d88" text-anchor="end">map updated {today}</text>
+{''.join(trains)}
+<rect x="{hx - hs / 2 - 6}" y="{hy - hs / 2 - 6}" width="{hs + 12}" height="{hs + 12}" fill="{SCREEN_BG}"/>
+<rect x="{hx - hs / 2}" y="{hy - hs / 2}" width="{hs}" height="{hs}" fill="{SCREEN_BG}" stroke="{PHOSPHOR}" stroke-width="4"/>
+<image x="{hx - hs / 2 + 8}" y="{hy - hs / 2 + 8}" width="{hs - 16}" height="{hs - 16}" clip-path="url(#av)" filter="url(#phos)" style="image-rendering:pixelated" image-rendering="optimizeSpeed" preserveAspectRatio="xMidYMid slice" href="data:image/png;base64,{avatar}" xlink:href="data:image/png;base64,{avatar}"/>
+<rect x="{hx - 58}" y="{hy + hs / 2 + 12}" width="116" height="28" fill="{PHOSPHOR}"/>
+{vt(hx, hy + hs / 2 + 33, "@" + USER.upper(), 23, SCREEN_BG, "middle")}
+<g class="blink">{vt(hx, hy + hs / 2 + 66, "YOU ARE HERE", 20, PHOSPHOR, "middle")}</g>
+{vt(sx + 32, sy + sh - 24, f"> MAP UPDATED {today}", 20, PHOSPHOR_DIM)}
+<rect class="blink" x="{sx + 32 + 8 * 25}" y="{sy + sh - 38}" width="9" height="16" fill="{PHOSPHOR_DIM}"/>
+{vt(sx + sw - 32, sy + sh - 24, f"{len(repos)} STOPS · {len(ordered)} LINES", 20, PHOSPHOR_DIM, "end")}
+</g>
+{crt_overlay(sx, sy, sw, sh, 26)}
+</g>
 """
-    return svg(W, H, body, f"Metro map of {USER}'s repositories, one line per language")
+    return svg(W, H, body, f"Metro map of {USER}'s repositories on a CRT screen, one line per language")
 
 
-# --------------------------------------------------------------------------- 3. Station cards
-def card_svg(i: int, r) -> str:
-    W, H = 440, 200
+# --------------------------------------------------------------------------- 3. Station cards (mini CRTs)
+def card_svg(i: int, r, lines) -> str:
+    W, H = 440, 236
+    sx, sy, sw, sh = 22, 22, 396, 192
     lang = line_of(r) or "Code"
-    col = color_for(lang)
-    desc = wrap(r["description"] or "No description yet.", 54, 3)
-    total = sum(r["languages"].values()) or 1
-    segs, x = [], 28
-    bar_w = 230
-    for k, (ln, v) in enumerate(sorted(r["languages"].items(), key=lambda kv: -kv[1])):
-        w = bar_w * v / total
-        if w < 2:
-            continue
-        segs.append(f'<rect x="{x:.1f}" y="166" width="{max(w - 2, 1):.1f}" height="8" rx="2" fill="{color_for(ln, k + 1)}"/>')
-        x += w
-    mix = " · ".join(f"{ln} {round(100 * v / total)}%" for ln, v in sorted(r["languages"].items(), key=lambda kv: -kv[1])[:2])
-    body = f"""<defs><clipPath id="c"><rect width="{W}" height="{H}" rx="14"/></clipPath></defs>
-<g clip-path="url(#c)"><rect width="{W}" height="{H}" fill="#0f1729"/><rect width="{W}" height="7" fill="{col}"/></g>
-<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="#24324d"/>
-<circle cx="41" cy="42" r="13" fill="{col}"/>
-<text x="41" y="46.5" font-family="{MONO}" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">{esc(LANG_ABBR.get(lang, lang[:2]))}</text>
-<text x="64" y="47" font-family="{MONO}" font-size="12" font-weight="700" fill="{col}" letter-spacing="2">STATION {i:02d} · {esc(lang.upper())} LINE</text>
-<text x="28" y="88" font-family="{SANS}" font-size="25" font-weight="800" fill="#fff">{esc(trunc(r["name"], 26))}</text>
-{''.join(f'<text x="28" y="{114 + k * 18}" font-family="{SANS}" font-size="13.5" fill="#9FB0C8">{esc(s)}</text>' for k, s in enumerate(desc))}
-{''.join(segs)}
-<text x="28" y="192" font-family="{MONO}" font-size="10.5" fill="#6B7C99">{esc(mix)}</text>
-<text x="{W - 26}" y="174" font-family="{MONO}" font-size="12" font-weight="700" fill="{col}" text-anchor="end">VIEW REPO →</text>
-<text x="{W - 26}" y="192" font-family="{MONO}" font-size="10.5" fill="#6B7C99" text-anchor="end">★ {r["stargazers_count"]} · {month(r["pushed_at"])}</text>
+    idx = next((k for k, (ln, _) in enumerate(lines) if ln == lang), 0)
+    st = LINE_STYLES[idx]
+    desc = wrap(r["description"] or "No description yet.", 44, 3)
+    langs = sorted(r["languages"].items(), key=lambda kv: -kv[1])
+    total = sum(v for _, v in langs) or 1
+    # pixel-block language bar: 24 blocks, brightest = main language
+    blocks, shades = [], [PHOSPHOR, "#4FC36F", "#2E7D48", "#1F5432"]
+    n_blocks, filled = 24, 0
+    for k, (_, v) in enumerate(langs[:4]):
+        cnt = round(n_blocks * v / total) if k < 3 else n_blocks - filled
+        cnt = min(cnt, n_blocks - filled)
+        for _ in range(cnt):
+            blocks.append(f'<rect x="{sx + 22 + filled * 10}" y="{sy + 148}" width="8" height="10" fill="{shades[k]}"/>')
+            filled += 1
+    while filled < n_blocks:
+        blocks.append(f'<rect x="{sx + 22 + filled * 10}" y="{sy + 148}" width="8" height="10" fill="#123a20"/>')
+        filled += 1
+    mix = " · ".join(f"{ln.upper()[:10]} {round(100 * v / total)}%" for ln, v in langs[:2])
+    sample = stroke(f"M{sx + sw - 92} {sy + 22} H{sx + sw - 22}", st, .7)
+    css = f"<style>{font_face()}{CRT_CSS % (sh + 80)}</style>"
+    body = f"""{css}<defs>{CRT_DEFS}<clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="16"/></clipPath></defs>
+{wood_frame(W, H, sx, sy, sw, sh, 16).replace('rx="18"', 'rx="16"')}
+<g clip-path="url(#screen)">
+<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#crt)"/>
+<g filter="url(#glow)">
+{vt(sx + 22, sy + 30, f"STATION {i:02d} · L{idx + 1} {lang.upper()}", 20, PHOSPHOR_DIM)}
+{sample}
+{vt(sx + 22, sy + 66, trunc(r["name"].upper(), 22), 38)}
+{''.join(vt(sx + 22, sy + 92 + k * 19, s, 20, PHOSPHOR) for k, s in enumerate(desc))}
+{''.join(blocks)}
+{vt(sx + sw - 22, sy + 158, "VIEW →", 22, PHOSPHOR, "end")}
+{vt(sx + 22, sy + 180, mix, 18, PHOSPHOR_DIM)}
+{vt(sx + sw - 22, sy + 180, f"★ {r['stargazers_count']} · {month(r['pushed_at']).upper()}", 18, PHOSPHOR_DIM, "end")}
+</g>
+{crt_overlay(sx, sy, sw, sh, 16)}
+</g>
 """
     return svg(W, H, body, f"{r['name']}: {r['description'] or ''}")
-
 
 # --------------------------------------------------------------------------- 4. Broadcast log
 def log_svg(cal) -> str:
@@ -508,8 +570,9 @@ def main():
     (ASSETS / "tv.svg").write_text(tv_svg(user, repos, cal))
     (ASSETS / "metro.svg").write_text(metro_svg(repos, avatar))
     (ASSETS / "broadcast.svg").write_text(log_svg(cal))
+    lines = metro_lines(repos)
     for i, f in enumerate((f for f in CONFIG["featured"] if f["repo"] in by_name), 1):
-        (ASSETS / "cards" / f"{f['repo']}.svg").write_text(card_svg(i, by_name[f["repo"]]))
+        (ASSETS / "cards" / f"{f['repo']}.svg").write_text(card_svg(i, by_name[f["repo"]], lines))
     (ROOT / "README.md").write_text(readme(repos))
     print(f"generated: {len(repos)} repos, {cal['totalContributions']} contributions")
 
