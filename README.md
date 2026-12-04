@@ -3,7 +3,7 @@
 
 <img src="assets/tv.svg" width="100%" alt="Spencer Anderson: a retro TV cycling through featured projects">
 
-Data scientist in Vienna and former U.S. Navy intelligence analyst. I build things that turn messy personal and financial data into something you can actually read: agents, dashboards, and pipelines.
+I turn messy personal and financial data into agents you can question and dashboards you can read.
 
 <a href="https://about.spencer-anderson.com/"><b>Portfolio</b></a>
 
@@ -34,11 +34,11 @@ Data scientist in Vienna and former U.S. Navy intelligence analyst. I build thin
 | Repo | Line | About |
 |---|---|---|
 | [sea5000.github.io](https://github.com/sea5000/sea5000.github.io) | Astro | Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX. |
-| [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | A web-based geography quiz built on Firebase, originally created as a self-built test to gather data for a statistics class. |
-| [DataDine](https://github.com/sea5000/DataDine) | Python | A Python CLI based project that uses OSM restaurant data to provide various search criteria. The project is designed to show the various speed differences of various search algorithm and truthy statements. |
-| [BookMe](https://github.com/sea5000/BookMe) | HTML | A small team project for a web development class. BookMe · a web based study tool for you to build flashcard sets, upload study content, study with, and share content with friends. |
-| [GEO-QUIZ-Analysis](https://github.com/sea5000/GEO-QUIZ-Analysis) | Python | A python flow for pulling and analysis of the data from the GEO-QUIZ project. |
-| [VM-Regex](https://github.com/sea5000/VM-Regex) | HTML | One of my first web programming projects, a JavaScript injection to create a regex based UI for searching and scraping websites. Using a Violentmonkey script, creating a Regex Search UI on webpages. |
+| [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | Firebase geography quiz I built to collect data for a statistics class. |
+| [DataDine](https://github.com/sea5000/DataDine) | Python | Python CLI over OpenStreetMap restaurant data in Vienna that benchmarks search algorithms against each other. |
+| [BookMe](https://github.com/sea5000/BookMe) | HTML | Team project for a web development class: a flashcard app for building study sets and sharing them with friends. |
+| [GEO-QUIZ-Analysis](https://github.com/sea5000/GEO-QUIZ-Analysis) | Python | Python notebooks that pull and analyze the Geography-Quiz results. |
+| [VM-Regex](https://github.com/sea5000/VM-Regex) | HTML | One of my first web projects: a Violentmonkey script that adds a regex search and scrape panel to any page. |
 
 </details>
 

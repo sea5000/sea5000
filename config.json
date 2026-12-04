@@ -4,9 +4,9 @@
   "ident": [
     "DATA SCIENTIST · VIENNA",
     "EX-U.S. NAVY INTEL ANALYST",
-    "ML · DATA PIPELINES · DASHBOARDS"
+    "PYTHON · LANGGRAPH · FLASK"
   ],
-  "about": "Data scientist in Vienna and former U.S. Navy intelligence analyst. I build things that turn messy personal and financial data into something you can actually read: agents, dashboards, and pipelines.",
+  "about": "I turn messy personal and financial data into agents you can question and dashboards you can read.",
   "links": [
     {
       "label": "Portfolio",
@@ -16,12 +16,12 @@
   "featured": [
     {
       "repo": "stock-analyzer",
-      "tv": "Talk to an AI analyst about your portfolio. Live market data, lot tracking, sector audit.",
+      "tv": "Ask an AI agent about your portfolio. It knows every lot you bought and checks your sector mix.",
       "card": "Ask a LangGraph agent about your portfolio. It tracks every lot you bought and checks your sectors against the S&P 500."
     },
     {
       "repo": "googleTimeline",
-      "tv": "14 years of location history turned into heatmaps, places and a schedule forecast.",
+      "tv": "14 years of my location history as yearly heatmaps, plus a model that guesses my schedule.",
       "card": "Fourteen years of my Google location history, drawn as a heatmap per year. A Bayesian model on top guesses my schedule."
     },
     {
@@ -52,6 +52,11 @@
   ],
   "line_overrides": {},
   "descriptions": {
-    "sea5000.github.io": "Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX."
+    "sea5000.github.io": "Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX.",
+    "Geography-Quiz": "Firebase geography quiz I built to collect data for a statistics class.",
+    "DataDine": "Python CLI over OpenStreetMap restaurant data in Vienna that benchmarks search algorithms against each other.",
+    "BookMe": "Team project for a web development class: a flashcard app for building study sets and sharing them with friends.",
+    "GEO-QUIZ-Analysis": "Python notebooks that pull and analyze the Geography-Quiz results.",
+    "VM-Regex": "One of my first web projects: a Violentmonkey script that adds a regex search and scrape panel to any page."
   }
 }
