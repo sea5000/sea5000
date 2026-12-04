@@ -16,16 +16,16 @@ Data scientist in Vienna and former U.S. Navy intelligence analyst. I build thin
 ### 🚉 Featured stations
 
 <p align="center">
-  <a href="https://github.com/sea5000/stock-analyzer"><img src="assets/cards/stock-analyzer.svg" width="49%" alt="stock-analyzer: Talk to an AI analyst about your stock portfolio: live market data, bought-lots tracking, S&amp;P 500 sector diversification audit, and forward-looking rebalancing. FastAPI + LangGraph ReAct agent, React dashboard."></a>
-  <a href="https://github.com/sea5000/googleTimeline"><img src="assets/cards/googleTimeline.svg" width="49%" alt="googleTimeline: Flask + Leaflet dashboard over a 14-year Google Location History export: per-year heatmaps, place clustering, and a Bayesian schedule forecast."></a>
+  <a href="https://github.com/sea5000/stock-analyzer"><img src="assets/cards/stock-analyzer.svg" width="49%" alt="stock-analyzer: Ask a LangGraph agent about your portfolio. It tracks every lot you bought and checks your sectors against the S&amp;P 500."></a>
+  <a href="https://github.com/sea5000/googleTimeline"><img src="assets/cards/googleTimeline.svg" width="49%" alt="googleTimeline: Fourteen years of my Google location history, drawn as a heatmap per year. A Bayesian model on top guesses my schedule."></a>
 </p>
 <p align="center">
-  <a href="https://github.com/sea5000/stock-emailer"><img src="assets/cards/stock-emailer.svg" width="49%" alt="stock-emailer: Daily portfolio checkup email: broker CSV in, one total-net chart plus a self-contained HTML email out. Docker, cron, SES. Sample data included, runs fully offline."></a>
-  <a href="https://github.com/sea5000/automaticVisualizer"><img src="assets/cards/automaticVisualizer.svg" width="49%" alt="automaticVisualizer: Dashboard for 18 months of Ford Explorer drive data from Automatic Pro — Flask + Leaflet, dark theme"></a>
+  <a href="https://github.com/sea5000/stock-emailer"><img src="assets/cards/stock-emailer.svg" width="49%" alt="stock-emailer: Broker CSV in, one chart and an HTML email out, every day. Runs in Docker on a cron job and sends through SES."></a>
+  <a href="https://github.com/sea5000/automaticVisualizer"><img src="assets/cards/automaticVisualizer.svg" width="49%" alt="automaticVisualizer: Eighteen months of Ford Explorer trips logged by Automatic Pro. Flask serves them onto a dark Leaflet map."></a>
 </p>
 <p align="center">
-  <a href="https://github.com/sea5000/TreeEquity"><img src="assets/cards/TreeEquity.svg" width="49%" alt="TreeEquity: A school project for a knowledge extraction course. This dashboard was built to display the various data sources aggregated together to rank European cities and their tree : population density ratios."></a>
-  <a href="https://github.com/sea5000/BeyondTheGrave"><img src="assets/cards/BeyondTheGrave.svg" width="49%" alt="BeyondTheGrave: A startup idea, where clients would clone their voice and talk with a chatbot that asked key personality / life details. The goal being to create an after image of the clients for their families post-mortem."></a>
+  <a href="https://github.com/sea5000/TreeEquity"><img src="assets/cards/TreeEquity.svg" width="49%" alt="TreeEquity: Which European cities share their trees fairly? I combined several data sources and ranked cities by trees per resident."></a>
+  <a href="https://github.com/sea5000/BeyondTheGrave"><img src="assets/cards/BeyondTheGrave.svg" width="49%" alt="BeyondTheGrave: Startup concept: a chatbot learns your life story, then speaks to your family in your cloned voice after you die."></a>
 </p>
 
 <details>
@@ -33,13 +33,12 @@ Data scientist in Vienna and former U.S. Navy intelligence analyst. I build thin
 
 | Repo | Line | About |
 |---|---|---|
-| [sea5000.github.io](https://github.com/sea5000/sea5000.github.io) | Astro |  |
-| [deepEvalRAG](https://github.com/sea5000/deepEvalRAG) | Python | A deep evaluation RAG setup following a video tutorial: ["RAG Evaluation Using DeepEval & Confident AI — Full Tutorial"](https://www.youtube.com/watch?v=402EyLS59ho) |
-| [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | A web-based geography quiz built on Firebase, originally created as a self-built test to gather data for a statistics class.  |
+| [sea5000.github.io](https://github.com/sea5000/sea5000.github.io) | Astro | Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX. |
+| [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | A web-based geography quiz built on Firebase, originally created as a self-built test to gather data for a statistics class. |
 | [DataDine](https://github.com/sea5000/DataDine) | Python | A Python CLI based project that uses OSM restaurant data to provide various search criteria. The project is designed to show the various speed differences of various search algorithm and truthy statements. |
-| [BookMe](https://github.com/sea5000/BookMe) | HTML | A small team project for a web development class. BookMe — a web based study tool for you to build flashcard sets, upload study content, study with, and share content with friends. |
+| [BookMe](https://github.com/sea5000/BookMe) | HTML | A small team project for a web development class. BookMe · a web based study tool for you to build flashcard sets, upload study content, study with, and share content with friends. |
 | [GEO-QUIZ-Analysis](https://github.com/sea5000/GEO-QUIZ-Analysis) | Python | A python flow for pulling and analysis of the data from the GEO-QUIZ project. |
-| [VM-Regex](https://github.com/sea5000/VM-Regex) | HTML | One of my first web programming projects, a JavaScript injection to  create a regex based UI for searching and scraping websites. Using a  Violentmonkey script, creating a Regex Search UI on webpages. |
+| [VM-Regex](https://github.com/sea5000/VM-Regex) | HTML | One of my first web programming projects, a JavaScript injection to create a regex based UI for searching and scraping websites. Using a Violentmonkey script, creating a Regex Search UI on webpages. |
 
 </details>
 
