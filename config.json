@@ -16,32 +16,42 @@
   "featured": [
     {
       "repo": "stock-analyzer",
-      "tv": "Talk to an AI analyst about your portfolio. Live market data, lot tracking, sector audit."
+      "tv": "Talk to an AI analyst about your portfolio. Live market data, lot tracking, sector audit.",
+      "card": "Ask a LangGraph agent about your portfolio. It tracks every lot you bought and checks your sectors against the S&P 500."
     },
     {
       "repo": "googleTimeline",
-      "tv": "14 years of location history turned into heatmaps, places and a schedule forecast."
+      "tv": "14 years of location history turned into heatmaps, places and a schedule forecast.",
+      "card": "Fourteen years of my Google location history, drawn as a heatmap per year. A Bayesian model on top guesses my schedule."
     },
     {
       "repo": "stock-emailer",
-      "tv": "A daily portfolio checkup email. Broker CSV in, chart + HTML email out."
+      "tv": "A daily portfolio checkup email. Broker CSV in, chart + HTML email out.",
+      "card": "Broker CSV in, one chart and an HTML email out, every day. Runs in Docker on a cron job and sends through SES."
     },
     {
       "repo": "automaticVisualizer",
-      "tv": "18 months of Ford Explorer drive data on a dark Leaflet map."
+      "tv": "18 months of Ford Explorer drive data on a dark Leaflet map.",
+      "card": "Eighteen months of Ford Explorer trips logged by Automatic Pro. Flask serves them onto a dark Leaflet map."
     },
     {
       "repo": "TreeEquity",
-      "tv": "Ranking European cities by how fairly their trees are shared."
+      "tv": "Ranking European cities by how fairly their trees are shared.",
+      "card": "Which European cities share their trees fairly? I combined several data sources and ranked cities by trees per resident."
     },
     {
       "repo": "BeyondTheGrave",
-      "tv": "A voice-cloned chatbot that keeps a person's stories for their family."
+      "tv": "A voice-cloned chatbot that keeps a person's stories for their family.",
+      "card": "Startup concept: a chatbot learns your life story, then speaks to your family in your cloned voice after you die."
     }
   ],
   "exclude": [
     "sea5000",
-    "LTDS"
+    "LTDS",
+    "deepEvalRAG"
   ],
-  "line_overrides": {}
+  "line_overrides": {},
+  "descriptions": {
+    "sea5000.github.io": "Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX."
+  }
 }

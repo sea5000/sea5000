@@ -14,6 +14,8 @@ import json
 import math
 import os
 import subprocess
+import time
+import urllib.error
 import sys
 import urllib.request
 from html import escape
@@ -49,8 +51,14 @@ def api(path: str, body: dict | None = None):
         headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json",
                  "User-Agent": "profile-readme-generator"},
     )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
+    for attempt in range(4):                       # retry transient network errors
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 3:
+                raise
+            time.sleep(2 ** attempt)
 
 
 def fetch():
@@ -94,6 +102,19 @@ def wrap(text: str, width: int, max_lines: int) -> list[str]:
     return lines
 
 
+def desc_of(repo) -> str:
+    """Repo description (config override wins), with em/en dashes swept to middots."""
+    d = CONFIG.get("descriptions", {}).get(repo["name"]) or repo["description"] or ""
+    for dash in (" \u2014 ", " \u2013 ", "\u2014", "\u2013"):
+        d = d.replace(dash, " · " if dash.startswith(" ") else ", ")
+    return " ".join(d.split())
+
+
+def stars(repo, sep=" · ") -> str:
+    """Star count only when there is something to show."""
+    return f"★ {repo['stargazers_count']}{sep}" if repo["stargazers_count"] else ""
+
+
 def line_of(repo) -> str | None:
     return CONFIG["line_overrides"].get(repo["name"]) or repo["language"]
 
@@ -111,21 +132,6 @@ def svg(w: int, h: int, body: str, title: str) -> str:
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
             f'viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{esc(title)}">'
             f"<title>{esc(title)}</title>{body}</svg>\n")
-
-
-def streaks(days: list[dict]) -> tuple[int, int]:
-    longest = run = 0
-    for d in days:
-        run = run + 1 if d["contributionCount"] else 0
-        longest = max(longest, run)
-    cur, seq = 0, list(days)
-    if seq and seq[-1]["contributionCount"] == 0:   # today not done yet: don't break the streak
-        seq = seq[:-1]
-    for d in reversed(seq):
-        if not d["contributionCount"]:
-            break
-        cur += 1
-    return cur, longest
 
 
 # --------------------------------------------------------------------------- CRT pieces
@@ -202,13 +208,13 @@ def tv_svg(user, repos, cal) -> str:
         + vt(px, sy + sh - 28, f"{len(repos)} PUBLIC REPOS · {cal['totalContributions']} CONTRIBUTIONS", 22, PHOSPHOR_DIM)
     )
     for i, (f, r) in enumerate(feats, 1):
-        desc = wrap(f.get("tv") or r["description"] or "", 38, 3)
+        desc = wrap(f.get("tv") or desc_of(r), 38, 3)
         lang = (line_of(r) or "code").upper()
         chans.append(
             vt(px, sy + 44, "NOW SHOWING", 24, PHOSPHOR_DIM) + vt(sx + sw - 30, sy + 44, f"CH {i:02d}", 26, PHOSPHOR_DIM, "end")
             + vt(px, sy + 92, trunc(r["name"].upper(), 22), 50)
             + "".join(vt(px, sy + 132 + k * 30, s, 27) for k, s in enumerate(desc))
-            + vt(px, sy + sh - 28, f"▶ {lang}  ·  ★ {r['stargazers_count']}  ·  UPDATED {month(r['pushed_at']).upper()}", 22, PHOSPHOR_DIM)
+            + vt(px, sy + sh - 28, f"▶ {lang}  ·  {stars(r, '  ·  ')}UPDATED {month(r['pushed_at']).upper()}", 22, PHOSPHOR_DIM)
         )
     groups = "".join(f'<g class="ch" style="animation-delay:{i * dur - T:.2f}s">{c}</g>' for i, c in enumerate(chans))
 
@@ -304,12 +310,12 @@ def stroke(d: str, style: dict, scale: float = 1.0) -> str:
     return f'<path {base} stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
 
 
-def wood_frame(W, H, sx, sy, sw, sh, rx) -> str:
-    return (f'<rect width="{W}" height="{H}" rx="18" fill="url(#wood)"/>'
-            f'<rect width="{W}" height="{H}" rx="18" fill="#000" filter="url(#grain)"/>'
-            f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#c48a4e" stroke-opacity=".35"/>'
-            f'<rect x="{sx - 14}" y="{sy - 14}" width="{sw + 28}" height="{sh + 28}" rx="{rx + 8}" fill="#151515"/>'
-            f'<rect x="{sx - 10}" y="{sy - 10}" width="{sw + 20}" height="{sh + 20}" rx="{rx + 6}" fill="none" stroke="#2e2e2e" stroke-width="2"/>')
+def bezel(W, H, sx, sy, sw, sh, rx) -> str:
+    """Dark monitor housing: matte black case, green hairline, recessed screen."""
+    return (f'<rect width="{W}" height="{H}" rx="18" fill="#0a0d0b"/>'
+            f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="{PHOSPHOR}" stroke-opacity=".22"/>'
+            f'<rect x="{sx - 12}" y="{sy - 12}" width="{sw + 24}" height="{sh + 24}" rx="{rx + 8}" fill="#050605"/>'
+            f'<rect x="{sx - 12}" y="{sy - 12}" width="{sw + 24}" height="{sh + 24}" rx="{rx + 8}" fill="none" stroke="#1d2a21" stroke-width="2"/>')
 
 
 CRT_CSS = """
@@ -373,7 +379,7 @@ def metro_svg(repos, avatar) -> str:
 <filter id="phos"><feColorMatrix values=".08 .16 .03 0 0  .3 .59 .11 0 .06  .13 .26 .05 0 .01  0 0 0 1 0"/></filter>
 <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="{PHOSPHOR}" opacity=".07"/></pattern>
 </defs>
-{wood_frame(W, H, sx, sy, sw, sh, 26)}
+{bezel(W, H, sx, sy, sw, sh, 26)}
 <g clip-path="url(#screen)">
 <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#crt)"/>
 <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#grid)"/>
@@ -401,13 +407,13 @@ def metro_svg(repos, avatar) -> str:
 
 
 # --------------------------------------------------------------------------- 3. Station cards (mini CRTs)
-def card_svg(i: int, r, lines) -> str:
+def card_svg(i: int, r, lines, pitch: str | None = None) -> str:
     W, H = 440, 236
     sx, sy, sw, sh = 22, 22, 396, 192
     lang = line_of(r) or "Code"
     idx = next((k for k, (ln, _) in enumerate(lines) if ln == lang), 0)
     st = LINE_STYLES[idx]
-    desc = wrap(r["description"] or "No description yet.", 44, 3)
+    desc = wrap(pitch or desc_of(r) or "No description yet.", 44, 3)
     langs = sorted(r["languages"].items(), key=lambda kv: -kv[1])
     total = sum(v for _, v in langs) or 1
     # pixel-block language bar: 24 blocks, brightest = main language
@@ -426,7 +432,7 @@ def card_svg(i: int, r, lines) -> str:
     sample = stroke(f"M{sx + sw - 92} {sy + 22} H{sx + sw - 22}", st, .7)
     css = f"<style>{font_face()}{CRT_CSS % (sh + 80)}</style>"
     body = f"""{css}<defs>{CRT_DEFS}<clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="16"/></clipPath></defs>
-{wood_frame(W, H, sx, sy, sw, sh, 16).replace('rx="18"', 'rx="16"')}
+{bezel(W, H, sx, sy, sw, sh, 16)}
 <g clip-path="url(#screen)">
 <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#crt)"/>
 <g filter="url(#glow)">
@@ -437,18 +443,19 @@ def card_svg(i: int, r, lines) -> str:
 {''.join(blocks)}
 {vt(sx + sw - 22, sy + 158, "VIEW →", 22, PHOSPHOR, "end")}
 {vt(sx + 22, sy + 180, mix, 18, PHOSPHOR_DIM)}
-{vt(sx + sw - 22, sy + 180, f"★ {r['stargazers_count']} · {month(r['pushed_at']).upper()}", 18, PHOSPHOR_DIM, "end")}
+{vt(sx + sw - 22, sy + 180, f"{stars(r)}{month(r['pushed_at']).upper()}", 18, PHOSPHOR_DIM, "end")}
 </g>
 {crt_overlay(sx, sy, sw, sh, 16)}
 </g>
 """
-    return svg(W, H, body, f"{r['name']}: {r['description'] or ''}")
+    return svg(W, H, body, f"{r['name']}: {pitch or desc_of(r)}")
 
 # --------------------------------------------------------------------------- 4. Broadcast log
 def log_svg(cal) -> str:
     W, H = 900, 300
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
-    cur, longest = streaks(days)
+    active = sum(1 for d in days if d["contributionCount"])
+    best_week = max(sum(d["contributionCount"] for d in w["contributionDays"]) for w in cal["weeks"])
     recent = days[-26 * 7:]
     # pad so the grid starts on a Sunday column like GitHub's
     first = dt.date.fromisoformat(recent[0]["date"])
@@ -473,8 +480,8 @@ def log_svg(cal) -> str:
         grid.append(f'<rect x="{gx + col * (cs + 3)}" y="{gy + row * (cs + 3)}" width="{cs}" height="{cs}" rx="2" fill="{shades[lvl(d["contributionCount"])]}"/>')
     busiest = max(days, key=lambda d: d["contributionCount"])
     stat_x = sx + 620
-    stats = [("THIS YEAR", str(cal["totalContributions"])), ("CURRENT STREAK", f"{cur} D"),
-             ("LONGEST STREAK", f"{longest} D"), ("BEST DAY", f"{busiest['contributionCount']}")]
+    stats = [("THIS YEAR", str(cal["totalContributions"])), ("ACTIVE DAYS", str(active)),
+             ("BEST WEEK", str(best_week)), ("BEST DAY", str(busiest["contributionCount"]))]
     stat_svg = "".join(vt(stat_x, sy + 70 + k * 42, lab, 20, PHOSPHOR_DIM) + vt(sx + sw - 34, sy + 72 + k * 42, val, 32, PHOSPHOR, "end")
                        for k, (lab, val) in enumerate(stats))
     months, last = [], None
@@ -490,9 +497,7 @@ def log_svg(cal) -> str:
 .cur{{animation:blink 1s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}
 @media (prefers-reduced-motion:reduce){{.roll,.cur{{animation:none}}}}</style>"""
     body = f"""{css}<defs>{CRT_DEFS}<clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="22"/></clipPath></defs>
-<rect width="{W}" height="{H}" rx="18" fill="url(#wood)"/>
-<rect width="{W}" height="{H}" rx="18" fill="#000" filter="url(#grain)"/>
-<rect x="20" y="20" width="{W - 40}" height="{H - 40}" rx="30" fill="#151515"/>
+{bezel(W, H, sx, sy, sw, sh, 22)}
 <g clip-path="url(#screen)">
 <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#crt)"/>
 <g filter="url(#glow)">
@@ -511,16 +516,17 @@ def log_svg(cal) -> str:
 def readme(repos) -> str:
     by_name = {r["name"]: r for r in repos}
     feats = [by_name[f["repo"]] for f in CONFIG["featured"] if f["repo"] in by_name]
+    pitches = {f["repo"]: f.get("card") for f in CONFIG["featured"]}
     cards = []
     for k in range(0, len(feats), 2):
         pair = feats[k:k + 2]
         cards.append("<p align=\"center\">\n" + "\n".join(
-            f'  <a href="{r["html_url"]}"><img src="assets/cards/{r["name"]}.svg" width="49%" alt="{esc(r["name"])}: {esc(r["description"] or "")}"></a>'
+            f'  <a href="{r["html_url"]}"><img src="assets/cards/{r["name"]}.svg" width="49%" alt="{esc(r["name"])}: {esc(pitches.get(r["name"]) or desc_of(r))}"></a>'
             for r in pair) + "\n</p>")
     links = " · ".join(f'<a href="{l["url"]}"><b>{esc(l["label"])}</b></a>' for l in CONFIG["links"])
     others = sorted((r for r in repos if r["name"] not in {f["repo"] for f in CONFIG["featured"]}),
                     key=lambda r: r["pushed_at"], reverse=True)
-    other_rows = "\n".join(f"| [{r['name']}]({r['html_url']}) | {line_of(r) or '—'} | {r['description'] or ''} |" for r in others)
+    other_rows = "\n".join(f"| [{r['name']}]({r['html_url']}) | {line_of(r) or '—'} | {desc_of(r)} |" for r in others)
     return f"""<!-- Generated by scripts/generate.py. Edit config.json, not this file. -->
 <div align="center">
 
@@ -571,8 +577,12 @@ def main():
     (ASSETS / "metro.svg").write_text(metro_svg(repos, avatar))
     (ASSETS / "broadcast.svg").write_text(log_svg(cal))
     lines = metro_lines(repos)
+    for f in CONFIG["featured"]:
+        for key, width, rows in (("card", 44, 3), ("tv", 38, 3)):
+            if f.get(key) and wrap(f[key], width, rows)[-1].endswith("…"):
+                print(f"warning: {f['repo']} {key} text is too long and gets cut off", file=sys.stderr)
     for i, f in enumerate((f for f in CONFIG["featured"] if f["repo"] in by_name), 1):
-        (ASSETS / "cards" / f"{f['repo']}.svg").write_text(card_svg(i, by_name[f["repo"]], lines))
+        (ASSETS / "cards" / f"{f['repo']}.svg").write_text(card_svg(i, by_name[f["repo"]], lines, f.get("card")))
     (ROOT / "README.md").write_text(readme(repos))
     print(f"generated: {len(repos)} repos, {cal['totalContributions']} contributions")
 
