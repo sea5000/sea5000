@@ -21,5 +21,10 @@ Everything shares one look: green phosphor CRT screens in wooden cabinets. Becau
 monochrome, metro lines are told apart by pattern (L1 solid, L2 double rail, L3 dashed, L4 dotted,
 L5 thin), ordered by how many repos each language has. Edit `LINE_STYLES` in the script to change them.
 
-The pixel font is VT323 (SIL OFL, see `fonts/OFL.txt`), subset and embedded in the SVGs because
-GitHub blocks external font loading in images.
+The pixel font is VT323 (SIL OFL, see `fonts/OFL.txt`). Its glyph outlines live in
+`fonts/vt323-glyphs.json` and every piece of pixel text is drawn as SVG paths, not as a web font.
+Browsers can rasterize an SVG image before an embedded font loads, which leaves blank text, and
+paths never have that problem.
+
+Featured `card` and `tv` blurbs are hand-written to fit; the generator warns if one gets cut off.
+`descriptions` overrides a repo's GitHub description everywhere on the page.

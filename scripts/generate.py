@@ -123,15 +123,26 @@ def month(iso: str) -> str:
     return dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).strftime("%b %Y")
 
 
-def font_face() -> str:
-    b64 = base64.b64encode((ROOT / "fonts/VT323-subset.woff2").read_bytes()).decode()
-    return f"@font-face{{font-family:'VT';src:url(data:font/woff2;base64,{b64}) format('woff2');}}"
+# Pixel text is drawn from VT323 glyph outlines (fonts/vt323-glyphs.json) rather than an embedded
+# web font: browsers can rasterize an SVG <img> before its font decodes and show blank text.
+_FONT = json.loads((ROOT / "fonts/vt323-glyphs.json").read_text())
+GLYPHS: dict[str, str] = _FONT["glyphs"]
+ADV = _FONT["advance"]
+GLYPHS.update({                                   # symbols VT323 lacks, drawn on its 40-unit grid
+    "▶": "M60 40L60 520L340 280Z",
+    "→": "M40 240H240V120L360 280L240 440V320H40Z",
+    "█": "M0 -120H400V640H0Z",
+    "★": "M200 80L247 215L390 218L276 305L317 442L200 360L83 442L124 305L10 218L153 215Z",
+})
+_USED: set[str] = set()
 
 
 def svg(w: int, h: int, body: str, title: str) -> str:
+    defs = "".join(f'<path id="g{ord(c)}" d="{GLYPHS[c]}"/>' for c in sorted(_USED))
+    _USED.clear()
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
             f'viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{esc(title)}">'
-            f"<title>{esc(title)}</title>{body}</svg>\n")
+            f"<title>{esc(title)}</title><defs>{defs}</defs>{body}</svg>\n")
 
 
 # --------------------------------------------------------------------------- CRT pieces
@@ -181,9 +192,21 @@ def crt_overlay(x, y, w, h, rx) -> str:
             f'Q{x + w * .45} {y + 12} {x + rx * .9} {y + 30}Z" fill="#fff" opacity=".05"/>')
 
 
-def vt(x, y, s, size, fill=PHOSPHOR, anchor="start", extra="") -> str:
-    return (f'<text x="{x}" y="{y}" font-family="VT,monospace" font-size="{size}" fill="{fill}" '
-            f'text-anchor="{anchor}" {extra}>{esc(s)}</text>')
+def vt(x, y, s, size, fill=PHOSPHOR, anchor="start", rotate=0) -> str:
+    """Pixel-font text as glyph <use>s; monospaced, so layout is exact."""
+    k = size / 1000
+    width = len(s) * ADV * k
+    dx = {"start": 0, "middle": -width / 2, "end": -width}[anchor]
+    uses = []
+    for i, ch in enumerate(s):
+        if ch == " ":
+            continue
+        ch = ch if ch in GLYPHS else "?"
+        _USED.add(ch)
+        uses.append(f'<use href="#g{ord(ch)}" xlink:href="#g{ord(ch)}" x="{i * ADV}"/>')
+    rot = f" rotate({rotate})" if rotate else ""
+    return (f'<g transform="translate({x:.1f} {y:.1f}){rot} translate({dx:.1f} 0) scale({k:.4f} {-k:.4f})" '
+            f'fill="{fill}">{"".join(uses)}</g>')
 
 
 # --------------------------------------------------------------------------- 1. Retro TV
@@ -218,7 +241,7 @@ def tv_svg(user, repos, cal) -> str:
         )
     groups = "".join(f'<g class="ch" style="animation-delay:{i * dur - T:.2f}s">{c}</g>' for i, c in enumerate(chans))
 
-    css = f"""<style>{font_face()}
+    css = f"""<style>
 .ch{{opacity:0;animation:show {T}s linear infinite}}
 @keyframes show{{0%,{vis - 0.05:.3f}%{{opacity:1}}{vis:.3f}%,100%{{opacity:0}}}}
 .static{{opacity:0;animation:fizz {dur}s linear infinite}}
@@ -360,10 +383,8 @@ def metro_svg(repos, avatar) -> str:
                     + (f'<rect x="{x - 3.5:.1f}" y="{y - 3.5}" width="7" height="7" fill="{PHOSPHOR}"/>'
                        f'<rect x="{x - 13:.1f}" y="{y - 13}" width="26" height="26" fill="none" stroke="{PHOSPHOR}" stroke-width="1.5" stroke-dasharray="3 3"/>' if big else ""))
                 ang = 35 if side < 0 else -35
-                labels.append(
-                    f'<text transform="translate({x + (-6 if side < 0 else 6):.1f} {y - 16}) rotate({ang})" '
-                    f'font-family="VT,monospace" font-size="20" fill="{PHOSPHOR}" '
-                    f'text-anchor="{"end" if side < 0 else "start"}">{esc(trunc(r["name"].upper(), 17))}</text>')
+                labels.append(vt(x + (-6 if side < 0 else 6), y - 16, trunc(r["name"].upper(), 17), 20,
+                                 PHOSPHOR, "end" if side < 0 else "start", ang))
         for px_, end in ((58, left_x), (right_x + 12, None)):
             pills.append(
                 f'<rect x="{px_}" y="{y - 15}" width="136" height="30" fill="{st["col"]}"/>'
@@ -372,7 +393,7 @@ def metro_svg(repos, avatar) -> str:
                 + vt(px_ + 40, y + 7, trunc(lang.upper(), 11), 22, SCREEN_BG))
 
     today = dt.date.today().isoformat()
-    css = f"<style>{font_face()}{CRT_CSS % (sh + 80)}</style>"
+    css = f"<style>{CRT_CSS % (sh + 80)}</style>"
     body = f"""{css}<defs>{CRT_DEFS}
 <clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="26"/></clipPath>
 <clipPath id="av"><rect x="{hx - hs / 2 + 8}" y="{hy - hs / 2 + 8}" width="{hs - 16}" height="{hs - 16}"/></clipPath>
@@ -430,7 +451,7 @@ def card_svg(i: int, r, lines, pitch: str | None = None) -> str:
         filled += 1
     mix = " · ".join(f"{ln.upper()[:10]} {round(100 * v / total)}%" for ln, v in langs[:2])
     sample = stroke(f"M{sx + sw - 92} {sy + 22} H{sx + sw - 22}", st, .7)
-    css = f"<style>{font_face()}{CRT_CSS % (sh + 80)}</style>"
+    css = f"<style>{CRT_CSS % (sh + 80)}</style>"
     body = f"""{css}<defs>{CRT_DEFS}<clipPath id="screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="16"/></clipPath></defs>
 {bezel(W, H, sx, sy, sw, sh, 16)}
 <g clip-path="url(#screen)">
@@ -492,7 +513,7 @@ def log_svg(cal) -> str:
         if m != last:
             months.append(vt(gx + (k // 7) * (cs + 3), gy - 10, m, 18, PHOSPHOR_DIM))
             last = m
-    css = f"""<style>{font_face()}
+    css = f"""<style>
 .roll{{animation:roll 7s linear infinite}}@keyframes roll{{from{{transform:translateY(0)}}to{{transform:translateY({sh + 80}px)}}}}
 .cur{{animation:blink 1s steps(1) infinite}}@keyframes blink{{50%{{opacity:0}}}}
 @media (prefers-reduced-motion:reduce){{.roll,.cur{{animation:none}}}}</style>"""
