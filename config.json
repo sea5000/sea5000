@@ -65,6 +65,7 @@
     "DataDine": "Console-based Vienna restaurant finder using live OpenStreetMap data · OOP, three sorting algorithms, AND/OR filtering, and performance benchmarks.",
     "BookMe": "Flask study app for creating flashcard sets, uploading study material, and sharing decks.",
     "GEO-QUIZ-Analysis": "The Python pipeline that pulls the Geography-Quiz responses and runs PCA and clustering on them.",
-    "VM-Regex": "ViolentMonkey userscript that adds regex search to any page."
+    "VM-Regex": "ViolentMonkey userscript that adds regex search to any page.",
+    "planeTracker": "An experiment in locating a listener from the sound of a passing plane, matched against live flight feeds. Runs end to end on simulated audio."
   }
 }
