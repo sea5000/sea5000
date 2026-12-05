@@ -33,8 +33,8 @@ I turn messy personal and financial data into agents you can question and dashbo
 
 | Repo | Line | About |
 |---|---|---|
-| [planeTracker](https://github.com/sea5000/planeTracker) | Python | An experiment in locating a listener from the sound of a passing plane, matched against live flight feeds. Runs end to end on simulated audio. |
 | [sea5000.github.io](https://github.com/sea5000/sea5000.github.io) | Astro | Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX. |
+| [planeTracker](https://github.com/sea5000/planeTracker) | Python | An experiment in locating a listener from the sound of a passing plane, matched against live flight feeds. Runs end to end on simulated audio. |
 | [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | A live geography quiz on Firebase, testing whether Americans and Europeans know each other's geography equally well. |
 | [DataDine](https://github.com/sea5000/DataDine) | Python | Console-based Vienna restaurant finder using live OpenStreetMap data · OOP, three sorting algorithms, AND/OR filtering, and performance benchmarks. |
 | [BookMe](https://github.com/sea5000/BookMe) | HTML | Flask study app for creating flashcard sets, uploading study material, and sharing decks. |
