@@ -33,6 +33,7 @@ I turn messy personal and financial data into agents you can question and dashbo
 
 | Repo | Line | About |
 |---|---|---|
+| [smart-pantry](https://github.com/sea5000/smart-pantry) | Python | SMSE final group project: smart pantry with built-in governance (audit log, human review queue, data export) |
 | [sea5000.github.io](https://github.com/sea5000/sea5000.github.io) | Astro | Source for my portfolio site, about.spencer-anderson.com. Built with Astro and MDX. |
 | [planeTracker](https://github.com/sea5000/planeTracker) | Python | An experiment in locating a listener from the sound of a passing plane, matched against live flight feeds. Runs end to end on simulated audio. |
 | [Geography-Quiz](https://github.com/sea5000/Geography-Quiz) | HTML | A live geography quiz on Firebase, testing whether Americans and Europeans know each other's geography equally well. |
